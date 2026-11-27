@@ -1,5 +1,7 @@
-﻿using HealthNest_BusinessLogic.Interface;
+﻿using HealthNest_BusinessLogic.Core;
+using HealthNest_BusinessLogic.Interface;
 using HealthNest_DAO.DTOModels;
+using HealthNest_DAO.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MySqlX.XDevAPI.Common;
@@ -20,7 +22,6 @@ public class HealthCheckupEventController : Controller
 	}
 
 	[HttpGet]
-	//[Authorize(Roles = "Admin")]
 	public async Task<IActionResult> GetAllHealthCheckupEvent([FromQuery] HealthCheckupEventQuery request)
 	{
 		var result = await _healthCheckupEventService.GetAllHealthCheckupEvent(request);
@@ -30,7 +31,6 @@ public class HealthCheckupEventController : Controller
 	}
 
 	[HttpGet("{id}")]
-	//[Authorize(Roles = "Admin")]
 	public async Task<IActionResult> GetHealthCheckupEventById(string id)
 	{
 		var result = await _healthCheckupEventService.GetHealthCheckupEventById(id);
@@ -41,7 +41,7 @@ public class HealthCheckupEventController : Controller
 	}
 
 	[HttpPost]
-	//[Authorize(Roles = "Admin")]
+	[Authorize(Roles = nameof(AccountRole.Admin))]
 	public async Task<IActionResult> CreateHealthCheckup([FromBody] HealthCheckupEventCreateDTO request)
 	{
 		if (!ModelState.IsValid)
@@ -65,7 +65,7 @@ public class HealthCheckupEventController : Controller
 	}
 
 	[HttpPut("{id}")]
-	//[Authorize(Roles = "Admin")]
+	[Authorize(Roles = nameof(AccountRole.Admin))]
 	public async Task<IActionResult> UpdateHealthCheckupById([FromBody] HealthCheckupEventUpdateDTO request, string id)
 	{
 		if (!ModelState.IsValid)
@@ -89,7 +89,7 @@ public class HealthCheckupEventController : Controller
 	}
 
 	[HttpDelete("{id}")]
-	//[Authorize(Roles = "Admin")]
+	[Authorize(Roles = nameof(AccountRole.Admin))]
 	public async Task<IActionResult> DeleteHealthCheckup(string id)
 	{
 	
@@ -97,6 +97,20 @@ public class HealthCheckupEventController : Controller
 
 		ApiResponseWrapper<string> response = ApiResponseWrapper<string>
 					.Success(data:string.Empty,"Health checkup event deleted successfully");
+
+		return Ok(response);
+	}
+
+	[HttpPatch("cancel/{id}")]
+	[Authorize(Roles = nameof(AccountRole.Admin))]
+	public async Task<IActionResult> CancelVaccineEvent(string id)
+	{
+
+
+		await _healthCheckupEventService.CancelHealthCheckupEvent(id);
+
+		ApiResponseWrapper<string> response = ApiResponseWrapper<string>
+					.Success(string.Empty, "Healthcheckup event cancel successfully with id: " + id);
 
 		return Ok(response);
 	}

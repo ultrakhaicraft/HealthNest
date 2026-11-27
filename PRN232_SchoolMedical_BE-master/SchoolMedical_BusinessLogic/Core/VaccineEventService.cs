@@ -142,7 +142,7 @@ public class VaccineEventService : IVaccineEventService
 
 		bool canCancel = false;
 		if(Enum.TryParse<EventStatus>(vaccineEvent.Status, out EventStatus result)){
-			 canCancel = CanCancelVaccinEvent(result);
+			 canCancel = ValidateEventStatus.CanCancelEvent(result);
 		}
 		else
 		{
@@ -172,7 +172,8 @@ public class VaccineEventService : IVaccineEventService
 		
 		// Validate if the status value is suitable for update
 		var newStatus = ValidateEventStatus.ParseStatus(dto.Status);
-		ValidateEventStatus.ValidateEventStatusTransition(vaccineEvent, newStatus, DateTime.Today);
+		ValidateEventStatus.ValidateEventStatusTransition(vaccineEvent.Status,vaccineEvent.Id,
+			newStatus, vaccineEvent.DateSignupStart, vaccineEvent.DateSignupEnd, DateTime.Today);
 
 
 
@@ -215,19 +216,7 @@ public class VaccineEventService : IVaccineEventService
 		};
 	}
 
-	public static bool CanCancelVaccinEvent(EventStatus status)
-	{
-		switch (status)
-		{
-			case EventStatus.Pending: return true;
-			case EventStatus.Signup: return true;
-			case EventStatus.Upcoming: return true;
-			case EventStatus.Ongoing: return false;
-			case EventStatus.Completed: return false;
-			case EventStatus.Cancelled: return false;
-			default: return false;
-		}
-	}
+	
 
 	
 }

@@ -5,18 +5,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace HealthNest_BusinessLogic.Interface
+namespace HealthNest_BusinessLogic.Interface;
+
+public interface  IHealthCheckupEventService
 {
-	public interface  IHealthCheckupEventService
-	{
-		Task<PagingModel<ViewHealthCheckupEventDTO>> GetAllHealthCheckupEvent(HealthCheckupEventQuery request);
-		Task<int> CountUpcomingHealthCheckup();
-		Task<string> CreateHealthCheckupAsync(HealthCheckupEventCreateDTO dto);
-		Task DeleteHealthCheckupEvent(string healthCheckupEventId);
-		Task<string> UpdateHealthCheckupEvent(HealthCheckupEventUpdateDTO dto, string healthCheckupId);
-		Task<HealthCheckupEventDetailDTO> GetHealthCheckupEventById(string healthCheckupEventId);
+	Task<PagingModel<ViewHealthCheckupEventDTO>> GetAllHealthCheckupEvent(HealthCheckupEventQuery request);
+	Task<string> CreateHealthCheckupAsync(HealthCheckupEventCreateDTO dto);
+	Task DeleteHealthCheckupEvent(string healthCheckupEventId);
+	Task<string> UpdateHealthCheckupEvent(HealthCheckupEventUpdateDTO dto, string healthCheckupId);
+	Task<HealthCheckupEventDetailDTO> GetHealthCheckupEventById(string healthCheckupEventId);
+	Task<int> CountUpcomingHealthCheckup();
+	Task CancelHealthCheckupEvent(string vaccineEventId);
 
-
-
-	}
 }

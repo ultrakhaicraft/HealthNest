@@ -263,7 +263,7 @@ public class VaccineEventStudentService : IVaccineEventStudentService
 
 		// Validate if the status value is suitable for update
 		var newStatus = ValidateAttendantStatus.ParseStatus(AttentdanceStatus.Rejected.ToString());
-		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant, newStatus);
+		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant.Status, eventParticipant.StudentId, eventParticipant.VaccineeventId, newStatus, true);
 
 
 		eventParticipant.Status = AttentdanceStatus.Rejected.ToString();
@@ -289,7 +289,7 @@ public class VaccineEventStudentService : IVaccineEventStudentService
 
 		// Validate if the status value is suitable for update
 		var newStatus = ValidateAttendantStatus.ParseStatus(AttentdanceStatus.Approved.ToString());
-		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant, newStatus);
+		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant.Status, eventParticipant.StudentId, eventParticipant.VaccineeventId, newStatus, true);
 
 		//Note: Vaccine Event and Student Id are excluded from update
 		eventParticipant.Status = AttentdanceStatus.Approved.ToString();
@@ -324,7 +324,7 @@ public class VaccineEventStudentService : IVaccineEventStudentService
 
 		// Validate if the status value is suitable for update
 		var newStatus = ValidateAttendantStatus.ParseStatus(AttentdanceStatus.Cancelled.ToString());
-		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant, newStatus);
+		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant.Status, eventParticipant.StudentId, eventParticipant.VaccineeventId, newStatus, true);
 
 		//Note: Vaccine Event and Student Id are excluded from update
 		eventParticipant.Status = AttentdanceStatus.Cancelled.ToString();
@@ -359,7 +359,7 @@ public class VaccineEventStudentService : IVaccineEventStudentService
 
 		// Validate if the status value is suitable for update
 		var newStatus = ValidateAttendantStatus.ParseStatus(AttentdanceStatus.Approved.ToString());
-		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant, newStatus);
+		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant.Status, eventParticipant.StudentId, eventParticipant.VaccineeventId, newStatus, true);
 
 		//Note: Vaccine Event and Student Id are excluded from update
 		eventParticipant.Status = AttentdanceStatus.Completed.ToString();
@@ -385,7 +385,7 @@ public class VaccineEventStudentService : IVaccineEventStudentService
 
 		// Validate if the status value is suitable for update
 		var newStatus = ValidateAttendantStatus.ParseStatus(AttentdanceStatus.Approved.ToString());
-		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant, newStatus);
+		ValidateAttendantStatus.ValidateEventStatusTransition(eventParticipant.Status,eventParticipant.StudentId,eventParticipant.VaccineeventId, newStatus,true);
 
 		//Note: Vaccine Event and Student Id are excluded from update
 		eventParticipant.UpdatedAt = DateTime.Now;

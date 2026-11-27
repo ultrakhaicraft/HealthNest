@@ -10,6 +10,20 @@ namespace HealthNest_BusinessLogic.Utility;
 
 public static class ValidateEventStatus
 {
+	public static bool CanCancelEvent(EventStatus status)
+	{
+		switch (status)
+		{
+			case EventStatus.Pending: return true;
+			case EventStatus.Signup: return true;
+			case EventStatus.Upcoming: return true;
+			case EventStatus.Ongoing: return false;
+			case EventStatus.Completed: return false;
+			case EventStatus.Cancelled: return false;
+			default: return false;
+		}
+	}
+
 	private static  IReadOnlyDictionary<EventStatus, EventStatus[]> AllowedTransitions =
 	new Dictionary<EventStatus, EventStatus[]>
 	{
@@ -31,13 +45,13 @@ public static class ValidateEventStatus
 
 	private static string Fmt(DateTime? d) =>
 	d.HasValue ? $"{d.Value:O} (Kind={d.Value.Kind})" : "NULL";
-	public static void ValidateEventStatusTransition(Vaccineevent current, EventStatus newStatus, DateTime now)
+	public static void ValidateEventStatusTransition(string inputStatus, string id, EventStatus newStatus, DateTime? DateSignupStart, DateTime? DateSignupEnd, DateTime now)
 	{
 		
 
-		if (!Enum.TryParse<EventStatus>(current.Status, ignoreCase: true, out var currentStatus))
+		if (!Enum.TryParse<EventStatus>(inputStatus, ignoreCase: true, out var currentStatus))
 			throw new InvalidOperationException(
-				$"Vaccine event {current.Id} has an invalid status '{current.Status}'.");
+				$"Event {id} has an invalid status '{inputStatus}'.");
 
 		//Return early if same Status
 		if (currentStatus == newStatus)
@@ -53,23 +67,23 @@ public static class ValidateEventStatus
 		if (currentStatus == EventStatus.Pending && newStatus == EventStatus.Signup)
 		{
 
-			if (!current.DateSignupStart.HasValue || !current.DateSignupEnd.HasValue)
+			if (!DateSignupStart.HasValue|| !DateSignupEnd.HasValue)
 				throw new BadRequestException(
 					"Sign-up start and end dates must be set before opening sign-up.");
 
-			if (now < current.DateSignupStart.Value || now > current.DateSignupEnd.Value)
+			if (now < DateSignupStart.Value || now > DateSignupEnd.Value)
 				throw new BadRequestException(
-					$"Sign-up can only open between {current.DateSignupStart.Value:g} and {current.DateSignupEnd.Value:g}.");
+					$"Sign-up can only open between {DateSignupStart.Value:g} and {DateSignupEnd.Value:g}.");
 		}
 
 		if (currentStatus == EventStatus.Signup
 			&& newStatus == EventStatus.Upcoming
-			&& current.DateSignupEnd.HasValue)
+			&& DateSignupEnd.HasValue)
 		{
-			Console.WriteLine($">>> SignUp -> Upcoming check: now <= end is {now <= current.DateSignupEnd.Value}");
-			if (now <= current.DateSignupEnd.Value)
+			Console.WriteLine($">>> SignUp -> Upcoming check: now <= end is {now <= DateSignupEnd.Value}");
+			if (now <= DateSignupEnd.Value)
 				throw new BadRequestException(
-					$"Sign-up is still open until {current.DateSignupEnd.Value:g}. The event cannot move to Upcoming before then.");
+					$"Sign-up is still open until {DateSignupEnd.Value:g}. The event cannot move to Upcoming before then.");
 		}
 
 	}
@@ -98,13 +112,13 @@ public static class ValidateAttendantStatus
 
 	private static string Fmt(DateTime? d) =>
 	d.HasValue ? $"{d.Value:O} (Kind={d.Value.Kind})" : "NULL";
-	public static void ValidateEventStatusTransition(VaccineeventStudent current, AttentdanceStatus newStatus)
+	public static void ValidateEventStatusTransition(string inputStatus, string studentId, string eventId, AttentdanceStatus newStatus, bool IsVaccineEvent)
 	{
+		string eventWord = IsVaccineEvent ? "vaccine" : "health checkup";
 
-
-		if (!Enum.TryParse<AttentdanceStatus>(current.Status, ignoreCase: true, out var currentStatus))
+		if (!Enum.TryParse<AttentdanceStatus>(inputStatus, ignoreCase: true, out var currentStatus))
 			throw new InvalidOperationException(
-				$"Vaccine event participant with event Id: {current.VaccineeventId} and Student Id: {current.StudentId} has an invalid status '{current.Status}'.");
+				$"The {eventWord} participant with event Id: {eventId} and Student Id: {studentId} has an invalid status '{inputStatus}'.");
 
 		//Return early if same Status
 		if (currentStatus == newStatus)

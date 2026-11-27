@@ -1,52 +1,52 @@
 ﻿using HealthNest_BusinessLogic.Utility;
 using HealthNest_DAO.DTOModels;
 
-namespace HealthNest_API.Helpers
+namespace HealthNest_API.Helpers;
+
+public class GlobalErrorExceptionHandlerMiddleware
 {
-	public class GlobalErrorExceptionHandlerMiddleware
+	private readonly RequestDelegate _next;
+	private readonly ILogger<GlobalErrorExceptionHandlerMiddleware> _logger;
+
+	public GlobalErrorExceptionHandlerMiddleware(RequestDelegate next, ILogger<GlobalErrorExceptionHandlerMiddleware> logger)
 	{
-		private readonly RequestDelegate _next;
-		private readonly ILogger<GlobalErrorExceptionHandlerMiddleware> _logger;
+		_next = next;
+		_logger = logger;
+	}
 
-		public GlobalErrorExceptionHandlerMiddleware(RequestDelegate next, ILogger<GlobalErrorExceptionHandlerMiddleware> logger)
+	public async Task InvokeAsync(HttpContext context)
+	{
+		try
 		{
-			_next = next;
-			_logger = logger;
+			await _next(context);
 		}
-
-		public async Task InvokeAsync(HttpContext context)
+		catch (AppException ex)
 		{
-			try
-			{
-				await _next(context);
-			}
-			catch (AppException ex)
-			{
-				// Known, intentional exceptions — log as warning, not error
-				_logger.LogWarning("AppException [{StatusCode}]: {Message}", ex.StatusCode, ex.Message);
-				await WriteErrorResponse(context, ex.StatusCode, ex.Message);
-			}
-			catch (Exception ex)
-			{
-				// Unknown/unexpected — log as full error with stack trace
-				_logger.LogError(ex, "Unhandled exception on {Method} {Path}",
-					context.Request.Method, context.Request.Path);
-
-				await WriteErrorResponse(context,
-					StatusCodes.Status500InternalServerError,
-					"An unexpected error occurred",
-					detail: ex.Message); // optionally hide in prod
-			}
+			// Known, intentional exceptions — log as warning, not error
+			_logger.LogWarning("AppException [{StatusCode}]: {Message}", ex.StatusCode, ex.Message);
+			await WriteErrorResponse(context, ex.StatusCode, ex.Message);
 		}
-
-		public async Task WriteErrorResponse(HttpContext context, int statusCode, string message, string? detail=null)
+		catch (Exception ex)
 		{
-			context.Response.ContentType = "application/json";
-			context.Response.StatusCode = statusCode;
+			// Unknown/unexpected — log as full error with stack trace
+			_logger.LogError(ex, "Unhandled exception on {Method} {Path}",
+				context.Request.Method, context.Request.Path);
 
-			var response = ApiResponseWrapper<string>.ErrorResponse(statusCode,detail,message);
-
-			await context.Response.WriteAsJsonAsync(response);
+			await WriteErrorResponse(context,
+				StatusCodes.Status500InternalServerError,
+				"An unexpected error occurred",
+				detail: ex.Message); // optionally hide in prod
 		}
 	}
+
+	public async Task WriteErrorResponse(HttpContext context, int statusCode, string message, string? detail=null)
+	{
+		context.Response.ContentType = "application/json";
+		context.Response.StatusCode = statusCode;
+
+		var response = ApiResponseWrapper<string>.ErrorResponse(statusCode,detail,message);
+
+		await context.Response.WriteAsJsonAsync(response);
+	}
+
 }

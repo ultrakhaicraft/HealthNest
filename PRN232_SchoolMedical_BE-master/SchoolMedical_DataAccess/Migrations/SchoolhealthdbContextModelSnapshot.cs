@@ -152,12 +152,23 @@ namespace SchoolMedical_DataAccess.Migrations
 
             modelBuilder.Entity("HealthNest_DAO.Entities.HealthcheckupeventStudent", b =>
                 {
-                    b.Property<string>("HealthcheckupeventId")
+                    b.Property<string>("SignUpId")
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<string>("StudentId")
+                    b.Property<string>("CheckedBy")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("HealthcheckupeventId")
+                        .IsRequired()
                         .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RegisteredByParent")
+                        .IsRequired()
                         .HasColumnType("varchar(50)");
 
                     b.Property<string>("ResultSummary")
@@ -170,9 +181,26 @@ namespace SchoolMedical_DataAccess.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("varchar(15)");
 
-                    b.HasKey("HealthcheckupeventId", "StudentId");
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("SignUpId")
+                        .HasName("PRIMARY");
+
+                    b.HasIndex("CheckedBy");
+
+                    b.HasIndex("RegisteredByParent");
 
                     b.HasIndex("StudentId");
+
+                    b.HasIndex("HealthcheckupeventId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_HealthCheckupEventStudent_Event_Student");
 
                     b.ToTable("healthcheckupevent_student", (string)null);
                 });
@@ -692,7 +720,7 @@ namespace SchoolMedical_DataAccess.Migrations
                         .HasColumnType("varchar(50)");
 
                     b.Property<string>("Note")
-                        .HasColumnType("longtext");
+                        .HasColumnType("text");
 
                     b.Property<string>("RegisteredByParent")
                         .IsRequired()
@@ -796,12 +824,25 @@ namespace SchoolMedical_DataAccess.Migrations
 
             modelBuilder.Entity("HealthNest_DAO.Entities.HealthcheckupeventStudent", b =>
                 {
+                    b.HasOne("HealthNest_DAO.Entities.Nurse", "Nurse")
+                        .WithMany("HealthcheckupeventStudentsChecked")
+                        .HasForeignKey("CheckedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("FK_HealthCheckupEventStudent_Nurse");
+
                     b.HasOne("HealthNest_DAO.Entities.Healthcheckupevent", "Healthcheckupevent")
                         .WithMany("HealthcheckupeventStudents")
                         .HasForeignKey("HealthcheckupeventId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_HealthcheckupeventStudent_Event");
+
+                    b.HasOne("HealthNest_DAO.Entities.Parent", "Parent")
+                        .WithMany("HealthCheckupEventSignUp")
+                        .HasForeignKey("RegisteredByParent")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_HealthCheckupEventStudent_Parent");
 
                     b.HasOne("HealthNest_DAO.Entities.Student", "Student")
                         .WithMany("HealthcheckupeventStudents")
@@ -811,6 +852,10 @@ namespace SchoolMedical_DataAccess.Migrations
                         .HasConstraintName("FK_HealthcheckupeventStudent_Student");
 
                     b.Navigation("Healthcheckupevent");
+
+                    b.Navigation("Nurse");
+
+                    b.Navigation("Parent");
 
                     b.Navigation("Student");
                 });
@@ -1109,6 +1154,8 @@ namespace SchoolMedical_DataAccess.Migrations
 
             modelBuilder.Entity("HealthNest_DAO.Entities.Nurse", b =>
                 {
+                    b.Navigation("HealthcheckupeventStudentsChecked");
+
                     b.Navigation("IncidentrecordHandleByNavigations");
 
                     b.Navigation("Medicalsupplies");
@@ -1125,6 +1172,8 @@ namespace SchoolMedical_DataAccess.Migrations
             modelBuilder.Entity("HealthNest_DAO.Entities.Parent", b =>
                 {
                     b.Navigation("Children");
+
+                    b.Navigation("HealthCheckupEventSignUp");
 
                     b.Navigation("MedicinerequestRequestByNavigations");
 
