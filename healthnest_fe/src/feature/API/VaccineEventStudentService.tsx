@@ -1,5 +1,4 @@
 import { ApiResponseWrapper, PaginatedResponse } from "../../models/ApiClientModel";
-import { VaccineEventDetailDTO } from "../../models/VaccineEventModel";
 import { CompleteVaccinationRequest, CreateVaccineEventStudentModel, UpdateNoteRequest, VaccineEventStudentQuery, ViewVaccineEventStudentDetailModel, ViewVaccineEventStudentModel } from "../../models/VaccineEventStudentModel";
 import apiClient from "../ApiClient";
 

@@ -21,7 +21,7 @@ export function useVaccineEventStudent(
                         setTotalPages(res.totalPages);
                         setTotalItems(res.totalCount);
                     })
-                    .catch(() => setError('Failed to load vaccine events.'))
+                    .catch(() => setError('Failed to load vaccine events signups.'))
                     .finally(() => setLoading(false));
             case 'student':
                 return VaccineEventStudentService.GetSignUpsByStudentId(studentId ?? "", filters)
@@ -30,7 +30,7 @@ export function useVaccineEventStudent(
                         setTotalPages(res.totalPages);
                         setTotalItems(res.totalCount);
                     })
-                    .catch(() => setError('Failed to load vaccine events.'))
+                    .catch(() => setError('Failed to load vaccine events signups.'))
                     .finally(() => setLoading(false));
             case 'event':
                 return VaccineEventStudentService.GetStudentsByEventId(eventId ?? "", filters)
@@ -39,7 +39,7 @@ export function useVaccineEventStudent(
                         setTotalPages(res.totalPages);
                         setTotalItems(res.totalCount);
                     })
-                    .catch(() => setError('Failed to load vaccine events.'))
+                    .catch(() => setError('Failed to load vaccine events signups.'))
                     .finally(() => setLoading(false));
         }
     }, [filters, mode, studentId, eventId]);
@@ -50,7 +50,7 @@ export function useVaccineEventStudent(
 
     const getById = useCallback((eventId: string, studentId: string): Promise<ViewVaccineEventStudentDetailModel> => {
         const vaccineEvent = VaccineEventStudentService.getVaccineEventStudentDetailById(eventId, studentId);
-        console.log('Fetched vaccine event details:', vaccineEvent);
+        console.log('Fetched vaccine event details signups:', vaccineEvent);
         return vaccineEvent;
     }, []);
 

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HealthNest_API.Controllers;
 [ApiController]
-[Route("api/health-event-participant")]
+[Route("api/healthcheckup-event-participant")]
 public class HealthCheckupEventStudentController : Controller
 {
 	private readonly IHealthCheckupEventStudentService _healthCheckupEventStudentService;

@@ -151,7 +151,7 @@ const UpdateVaccineEventModal: React.FC<UpdateVaccineEventModalProps> = ({ isOpe
 
 
     return (
-        <Modal title="Update Medicine" onClose={onClose} isBusy={isSubmitting}>
+        <Modal title="Update Vaccine Event" onClose={onClose} isBusy={isSubmitting}>
             <ModalForm onSubmit={handleSubmit}>
                 <ModalField label="Title" htmlFor="vaccine-event-title" error={errors.title}>
                     <input

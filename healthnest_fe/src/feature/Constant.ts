@@ -42,7 +42,7 @@ export const PARENT_NAV_ROUTES: { label: string; path: string }[] = [
   { label: 'Student Health Record', path: '/parent/student-health-record' },
   { label: 'User Profile', path: '/parent/user-profile' },
   { label: 'Student', path: '/parent/student' },
-  { label: 'Health Checkup Event', path: '/parent/user-profile' },
+  { label: 'Health Checkup Event', path: '/parent/health-checkup-event-sign-up' },
   { label: 'Vaccine Event', path: '/parent/vaccine-event-sign-up' },
 
 ];
@@ -50,7 +50,7 @@ export const PARENT_NAV_ROUTES: { label: string; path: string }[] = [
 export const ADMIN_NAV_ROUTES: { label: string; path: string }[] = [
   { label: 'Home', path: '/admin' },
   { label: 'User Management', path: '/admin/user-management' },
-  { label: 'Health Checkup', path: '/admin/health-checkup' },
+  { label: 'Health Checkup', path: '/admin/health-checkup-event' },
   { label: 'Vaccine Event', path: '/admin/vaccine-event' },
 ];
 

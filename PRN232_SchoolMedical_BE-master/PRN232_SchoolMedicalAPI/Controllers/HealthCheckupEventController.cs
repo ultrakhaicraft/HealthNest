@@ -10,7 +10,7 @@ using MySqlX.XDevAPI.Common;
 namespace HealthNest_API.Controllers;
 
 [ApiController]
-[Route("api/health-checkup")]
+[Route("api/health-checkup-event")]
 [Authorize]
 public class HealthCheckupEventController : Controller
 {
