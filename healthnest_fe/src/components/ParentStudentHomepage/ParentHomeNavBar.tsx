@@ -18,7 +18,6 @@ export interface UserHomeNavBarProps {
   username: string;
 }
 
-//TODO: create a dropdown Menu for Even --> Vaccine Event and Health Checkup Event
 const parentNavItems: ParentNavItems[] = [
   { label: 'Home' },
   { label: 'Student' },

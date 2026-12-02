@@ -57,7 +57,7 @@ public static class BusinessLogicDI
 		services.AddScoped<ITreatmentRecordService, TreatmentRecordService>();	
 		services.AddScoped<IStudentLinkRequestService, StudentLinkRequestService>();
 		services.AddScoped<IVaccineEventStudentService, VaccineEventStudentService>();
-		services.AddScoped<IHealthCheckupEventStudentService, HealthCheckupEventStudent>();
+		services.AddScoped<IHealthCheckupEventStudentService, HealthCheckupEventStudentService>();
 
 	}
 }

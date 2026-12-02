@@ -10,29 +10,18 @@ import { BackButton } from "../Student_Health_Record/ExtraComponentForDetail";
 import { VaccineEventDetailDTO } from "../../models/VaccineEventModel";
 import { useState } from "react";
 import detailStyles from '../../CSS/Nurse/VaccineEventDetailToggle.module.css';
+import { FilterState, PaginationState } from "../PaginationAndFilterState";
 
 
-interface PaginationState {
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-    onPageChange: (page: number) => void;
-}
 
-interface FilterState {
-    value: VaccineEventStudentQuery;
-    show: boolean;
-    onToggle: () => void;
-    onApply: (filters: VaccineEventStudentQuery) => void;
-    onClear: () => void;
-}
+
 
 interface VaccineEventStudentManagementPanelProps {
     vaccineEventStudentData: ViewVaccineEventStudentModel[];
     vaccineEventDetail: VaccineEventDetailDTO;
     loading: boolean;
     pagination: PaginationState;
-    filterState: FilterState;
+    filterState: FilterState<VaccineEventStudentQuery>;
     onView: (eventId: string, studentId: string) => void;
     onApprove: (eventId: string, studentId: string) => void;
     onReject: (eventId: string, studentId: string) => void;
@@ -41,6 +30,7 @@ interface VaccineEventStudentManagementPanelProps {
 }
 
 
+//So far, only nurse page can access to this component
 export const VaccineEventStudentManagementPanel = ({
     vaccineEventStudentData = [], loading, pagination, filterState,
     onView, onApprove, onReject, onComplete, onRefresh, vaccineEventDetail }:
