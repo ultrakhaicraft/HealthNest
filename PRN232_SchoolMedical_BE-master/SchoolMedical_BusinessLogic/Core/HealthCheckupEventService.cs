@@ -5,6 +5,7 @@ using HealthNest_DAO.DTOModels;
 using HealthNest_DAO.Entities;
 using HealthNest_DAO.Enums;
 using HealthNest_DAO.Interfaces;
+using HealthNest_DAO.Utilities;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
@@ -95,14 +96,21 @@ namespace HealthNest_BusinessLogic.Core
 		}
 
 		public async Task<string> CreateHealthCheckupAsync(
-			HealthCheckupEventCreateDTO dto)
+			HealthCheckupEventCreateDTO dto, string createdBy)
 		{
 
-			var createdBy = await _unitOfWork.GetRepository<Account>().GetByIdAsync(dto.CreatedBy);
+			
+
+			var resultCreatedBy = await _unitOfWork.GetRepository<Account>().GetByIdAsync(createdBy);
 			if (createdBy == null)
 			{
-				throw new NotFoundException("Unable to find account for creating health checkup with their Id: " + createdBy.Id);
+				throw new NotFoundException("Unable to find account for creating health checkup with their Id: " + createdBy);
 			}
+
+		
+
+			EventDateValidator.Validate(null, null, EventStatus.Pending, null,
+			null, null, dto.DateSignupStart, dto.DateSignupEnd, dto.DateOccurred, DateTime.Now);
 
 			var healthCheckupEvent = new Healthcheckupevent
 			{
@@ -114,7 +122,7 @@ namespace HealthNest_BusinessLogic.Core
 				DateSignupStart = dto.DateSignupStart,
 				DateSignupEnd = dto.DateSignupEnd,
 				Status = EventStatus.Pending.ToString(),
-				CreatedBy = createdBy.Id, // Assuming CreatedBy is a property in the create model
+				CreatedBy = createdBy, // Assuming CreatedBy is a property in the create model
 
 			};
 
@@ -168,15 +176,23 @@ namespace HealthNest_BusinessLogic.Core
 
 			// Validate if the status value is suitable for update
 			var newStatus = ValidateEventStatus.ParseStatus(dto.Status);
+			var now = DateTime.Today;
+
+
 			ValidateEventStatus.ValidateEventStatusTransition(healthcheckupEvent.Status, healthcheckupEvent.Id,
-			newStatus, healthcheckupEvent.DateSignupStart, healthcheckupEvent.DateSignupEnd, DateTime.Today);
+			newStatus, healthcheckupEvent.DateSignupStart, healthcheckupEvent.DateSignupEnd, DateTime.Today, healthcheckupEvent.DateOccurred);
+
+			var changes = EventDateValidator.Validate(healthcheckupEvent.Status, healthCheckupId, newStatus, healthcheckupEvent.DateSignupStart,
+			healthcheckupEvent.DateSignupEnd, healthcheckupEvent.DateOccurred, dto.DateSignupStart, dto.DateSignupEnd, dto.DateOccurred, now);
+
 
 
 			healthcheckupEvent.Title = dto.Title;
 			healthcheckupEvent.ShortDescription = dto.ShortDescription;
 			healthcheckupEvent.Content = dto.Content;
-			healthcheckupEvent.DateSignupStart = dto.DateSignupStart;
-			healthcheckupEvent.DateSignupEnd= dto.DateSignupEnd;
+			if (changes.Start) healthcheckupEvent.DateSignupStart = dto.DateSignupStart;   // only changed dates are written,
+			if (changes.End) healthcheckupEvent.DateSignupEnd = dto.DateSignupEnd;       // so stored precision isn't rewritten
+			if (changes.Event) healthcheckupEvent.DateOccurred = dto.DateOccurred;
 			healthcheckupEvent.Status = dto.Status;
 
 			await _healthCheckupRepository.UpdateAsync(healthcheckupEvent);

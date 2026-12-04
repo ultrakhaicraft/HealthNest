@@ -33,7 +33,6 @@ namespace HealthNest_DAO.DTOModels
 
 	public class VaccineEventCreateDTO
 	{
-		private static readonly TimeSpan MinGap = TimeSpan.FromDays(3);
 
 		[Required]
 		public string Title { get; set; } = null!;
@@ -46,29 +45,6 @@ namespace HealthNest_DAO.DTOModels
 		public DateTime DateSignupStart { get; set; }
 		public DateTime DateSignupEnd { get; set; }
 
-		public IEnumerable<ValidationResult> Validate(ValidationContext context)
-		{
-			if (DateSignupStart != DateSignupEnd)
-			{
-				yield return new ValidationResult(
-					"Signup start and signup end must be provided together.",
-					new[] { nameof(DateSignupStart), nameof(DateSignupEnd) });
-				yield break;
-			}
-
-			if (DateSignupStart is DateTime start && DateSignupEnd is DateTime end)
-			{
-				if (end < start + MinGap)
-					yield return new ValidationResult(
-						$"Date Signup End must be at least {MinGap.Days} days after Date Signup Start.",
-						new[] { nameof(DateSignupEnd) });
-
-				if (DateOccurred < end + MinGap)
-					yield return new ValidationResult(
-						$"Date Occurred must be at least {MinGap.Days} days after Date Signup End.",
-						new[] { nameof(DateOccurred) });
-			}
-		}
 	}
 
 	public class VaccineEventUpdateDTO : VaccineEventCreateDTO

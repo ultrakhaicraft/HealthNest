@@ -43,9 +43,9 @@ public static class ValidateEventStatus
 		return status;
 	}
 
-	private static string Fmt(DateTime? d) =>
-	d.HasValue ? $"{d.Value:O} (Kind={d.Value.Kind})" : "NULL";
-	public static void ValidateEventStatusTransition(string inputStatus, string id, EventStatus newStatus, DateTime? DateSignupStart, DateTime? DateSignupEnd, DateTime now)
+	
+	public static void ValidateEventStatusTransition(string inputStatus, string id,
+		EventStatus newStatus, DateTime? DateSignupStart, DateTime? DateSignupEnd, DateTime now, DateTime? CurrentDateOccurred)
 	{
 		
 
@@ -84,6 +84,15 @@ public static class ValidateEventStatus
 			if (now <= DateSignupEnd.Value)
 				throw new BadRequestException(
 					$"Sign-up is still open until {DateSignupEnd.Value:g}. The event cannot move to Upcoming before then.");
+		}
+
+		// Upcoming -> Ongoing: only once the event time has arrived
+		if (currentStatus == EventStatus.Upcoming
+			&& newStatus == EventStatus.Ongoing
+			&& now < CurrentDateOccurred)
+		{
+			throw new BadRequestException(
+				$"The event starts at {CurrentDateOccurred:g}. It cannot move to Ongoing before then.");
 		}
 
 	}

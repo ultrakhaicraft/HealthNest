@@ -1,4 +1,5 @@
-﻿using HealthNest_BusinessLogic.Core;
+﻿using HealthNest_API.Helpers;
+using HealthNest_BusinessLogic.Core;
 using HealthNest_BusinessLogic.Interface;
 using HealthNest_DAO.DTOModels;
 using HealthNest_DAO.Enums;
@@ -56,7 +57,10 @@ public class HealthCheckupEventController : Controller
 			return BadRequest(ApiResponseWrapper<object>.ValidationError(errors));
 		}
 
-		var result = await _healthCheckupEventService.CreateHealthCheckupAsync(request);
+		string createdById = User.Claims.GetUserIdFromJwtToken();
+
+
+		var result = await _healthCheckupEventService.CreateHealthCheckupAsync(request, createdById);
 
 		ApiResponseWrapper<string> response = ApiResponseWrapper<string>
 					.Created(result, "Health checkup event created successfully");
