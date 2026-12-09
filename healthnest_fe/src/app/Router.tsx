@@ -5,6 +5,7 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { UserRole } from '../feature/Constant';
 import { NurseDashboard } from './pages/nurse_area/NurseDashboard-page';
 import { FullPageSpinner, Spinner } from '../components/Spinner';
+import AdminUserProfile from './pages/admin_area/AdminUserProfile-page';
 
 
 // Lazy load all the pages/routes
@@ -116,7 +117,7 @@ export const AppRouter = () => {
           <ProtectedRoute allowedRoles={[UserRole.Admin]}><AdminHomepage /></ProtectedRoute>
         }>
           <Route index element={<AdminDashboardPage />} />
-          {/* <Route path="user-profile" element={<AdminUserProfile />} /> */}
+          <Route path="user-profile" element={<AdminUserProfile />} /> 
           <Route path="vaccine-event" element={<VaccineEventCRUDPage />} />
 
         </Route>

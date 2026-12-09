@@ -50,6 +50,7 @@ export const PARENT_NAV_ROUTES: { label: string; path: string }[] = [
 export const ADMIN_NAV_ROUTES: { label: string; path: string }[] = [
   { label: 'Home', path: '/admin' },
   { label: 'User Management', path: '/admin/user-management' },
+  { label: 'User Profile', path: '/admin/user-profile' },
   { label: 'Health Checkup', path: '/admin/health-checkup' },
   { label: 'Vaccine Event', path: '/admin/vaccine-event' },
 ];
@@ -80,5 +81,18 @@ export const RELATIONSHIP_STATUS_OPTIONS = ['Single', 'Married', 'Divorced', 'Wi
 export const INCOME_LEVEL_OPTIONS = ['Low', 'Middle', 'High'];
 export const STUDENT_HEALTH_STATUS_OPTIONS = ['Healthy', 'Minor', 'Critical', 'Recovering']; // must match StudentHealthStatus enum
 export type Gender = 'Male' | 'Female' | 'Other';
+
+export type EditableField = 'fullName' | 'email' | 'phoneNumber' | 'address' | 'gender' | 'dateOfBirth' | 'description'
+
+export const USER_PROFILE_FIELDS: { name: EditableField; label: string; type: 'text' | 'email' | 'tel' | 'date'; fullWidth?: boolean }[] = [
+  { name: 'fullName', label: 'Full Name', type: 'text' },
+  { name: 'email', label: 'Email Address', type: 'email' },
+  { name: 'phoneNumber', label: 'Phone Number', type: 'tel' },
+  { name: 'gender', label: 'Gender', type: 'text' },
+  { name: 'address', label: 'Address', type: 'text', fullWidth: true },
+  { name: 'dateOfBirth', label: 'Date of Birth', type: 'date' },
+  { name: 'description', label: 'User Description', type: 'text', fullWidth: true },
+
+];
 
 
