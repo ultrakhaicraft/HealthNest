@@ -23,7 +23,7 @@ export default function AdminUserProfile() {
             fullName: adminInfo.fullName!,
             email: adminInfo.email!,
             phoneNumber: adminInfo.phoneNumber!,
-            role: adminInfo.role ?? '',
+            role: "Admin",
             address: adminInfo.address!,
             gender: adminInfo.gender!,
             avatarUrl: adminInfo.avatarUrl!,

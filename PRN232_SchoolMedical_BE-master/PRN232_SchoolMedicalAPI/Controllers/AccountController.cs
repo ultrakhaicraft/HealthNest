@@ -91,30 +91,24 @@ public class AccountController : ControllerBase
 		return StatusCode(201, response);
 	}
 
-	/// <summary>
-	/// Update existing account
-	/// </summary>
-	[HttpPut("{id}")]
-	public async Task<IActionResult> UpdateAccount(string id, [FromBody] AccountUpdateRequest request)
-	{
-		if (!ModelState.IsValid)
-		{
-			var errors = ModelState
-			.Where(kvp => kvp.Value?.Errors.Count > 0)
-			.ToDictionary(
-				kvp => kvp.Key,
-				kvp => kvp.Value!.Errors.Select(e => e.ErrorMessage).ToArray()
-			);
+	[HttpPut("parent/{id}")]
+	[Authorize(Roles = nameof(AccountRole.Parent) + "," + nameof(AccountRole.Admin))]
+	public Task<IActionResult> UpdateParent(string id, [FromBody] UpdateParentModel request) => UpdateAsync(id, request);
 
-			return BadRequest(ApiResponseWrapper<object>.ValidationError(errors));
-		}
+	[HttpPut("student/{id}")]
+	[Authorize(Roles = nameof(AccountRole.Student) + "," + nameof(AccountRole.Admin))]
+	public Task<IActionResult> UpdateStudent(string id, [FromBody] UpdateStudentModel request) => UpdateAsync(id, request);
 
-		await _accountService.UpdateAccount(id, request);
-		ApiResponseWrapper<string> response = ApiResponseWrapper<string>
-					.Success(string.Empty, "Update Account Success with Id - "+id); 
+	[HttpPut("nurse/{id}")]
+	[Authorize(Roles = nameof(AccountRole.SchoolNurse) + "," + nameof(AccountRole.Admin))]
+	public Task<IActionResult> UpdateNurse(string id, [FromBody] UpdateNurseModel request) => UpdateAsync(id, request);
 
-		return Ok(response);
-	}
+	[HttpPut("admin/{id}")]
+	[Authorize(Roles = nameof(AccountRole.Admin))]
+	public Task<IActionResult> UpdateAdmin(string id, [FromBody] UpdateAdminModel request) => UpdateAsync(id, request);
+
+
+
 
 	/// <summary>
 	/// Soft delete account
@@ -141,7 +135,27 @@ public class AccountController : ControllerBase
 		return Ok(response);
 	}
 
-	
 
-	
+	private async Task<IActionResult> UpdateAsync(string id, AccountUpdateRequest request)
+	{
+		if (!ModelState.IsValid)
+		{
+			var errors = ModelState
+				.Where(kvp => kvp.Value?.Errors.Count > 0)
+				.ToDictionary(kvp => kvp.Key, kvp => kvp.Value!.Errors.Select(e => e.ErrorMessage).ToArray());
+			return BadRequest(ApiResponseWrapper<object>.ValidationError(errors));
+		}
+
+		var callerId = User.FindFirst("AccountId")?.Value;
+		if (string.IsNullOrEmpty(callerId))
+			return Unauthorized();
+
+		// You may edit your own account. Only an admin may edit someone else's.
+		if (callerId != id && !User.IsInRole(nameof(AccountRole.Admin)))
+			return Forbid();
+
+		await _accountService.UpdateAccount(id, request);
+		return Ok(ApiResponseWrapper<string>.Success(string.Empty, "Update Account Success with Id - " + id));
+	}
+
 }

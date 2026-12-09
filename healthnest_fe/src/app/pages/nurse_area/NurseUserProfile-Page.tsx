@@ -23,7 +23,7 @@ export default function NurseUserProfile() {
             fullName: nurseInfo.fullName!,
             email: nurseInfo.email!,
             phoneNumber: nurseInfo.phoneNumber!,
-            role: nurseInfo.role ?? '',
+            role: "SchoolNurse",
             address: nurseInfo.address!,
             gender: nurseInfo.gender!,
             avatarUrl: nurseInfo.avatarUrl!,

@@ -38,6 +38,10 @@ public static class BusinessLogicDI
 		services.AddScoped<IAccountModelFactory, ParentModelFactory>();
 		services.AddScoped<IAccountModelFactory, NurseModelFactory>();
 		services.AddScoped<IAccountModelFactory, AdminModelFactory>();
+		services.AddScoped<IAccountUpdateHandler, ParentUpdateHandler>();
+		services.AddScoped<IAccountUpdateHandler, StudentUpdateHandler>();
+		services.AddScoped<IAccountUpdateHandler, SchoolNurseUpdateHandler>();
+		services.AddScoped<IAccountUpdateHandler, AdminUpdateHandler>();
 	}
 
 	public static void AddServices(this IServiceCollection services, IConfiguration configuration)
