@@ -382,12 +382,15 @@ public partial class SchoolhealthdbContext : DbContext
 		{
 			entity.ToTable("healthcheckupevent_student");
 
-			entity.HasKey(e => new { e.HealthcheckupeventId, e.StudentId });
+			entity.HasKey(e => e.SignUpId).HasName("PRIMARY");
 
+			entity.Property(e => e.SignUpId).HasMaxLength(50);
 			entity.Property(e => e.HealthcheckupeventId).HasMaxLength(50);
 			entity.Property(e => e.StudentId).HasMaxLength(50);
 			entity.Property(e => e.SignupDate).HasColumnType("datetime");
 			entity.Property(e => e.ResultSummary).HasColumnType("text");
+			entity.Property(e => e.Note).HasColumnType("text");
+
 			entity.Property(e => e.Status).HasMaxLength(15);
 
 			entity.HasOne(e => e.Healthcheckupevent)
@@ -401,6 +404,23 @@ public partial class SchoolhealthdbContext : DbContext
 				  .HasForeignKey(e => e.StudentId)
 				  .OnDelete(DeleteBehavior.Cascade)
 				  .HasConstraintName("FK_HealthcheckupeventStudent_Student");
+
+
+			entity.HasOne(e => e.Parent)
+				  .WithMany(a => a.HealthCheckupEventSignUp)
+				  .HasForeignKey(e => e.RegisteredByParent)
+				  .OnDelete(DeleteBehavior.Restrict)
+				  .HasConstraintName("FK_HealthCheckupEventStudent_Parent");
+
+			entity.HasOne(e => e.Nurse)
+				  .WithMany(a => a.HealthcheckupeventStudentsChecked)
+				  .HasForeignKey(e => e.CheckedBy)
+				  .OnDelete(DeleteBehavior.SetNull)
+				  .HasConstraintName("FK_HealthCheckupEventStudent_Nurse");
+
+			entity.HasIndex(e => new { e.HealthcheckupeventId, e.StudentId })
+					.IsUnique()
+					.HasDatabaseName("UX_HealthCheckupEventStudent_Event_Student");
 		});
 
 		// Many-to-many join: Vaccineevent <-> Account
@@ -415,6 +435,8 @@ public partial class SchoolhealthdbContext : DbContext
 			entity.Property(e => e.StudentId).HasMaxLength(50);
 			entity.Property(e => e.SignupDate).HasColumnType("datetime");
 			entity.Property(e => e.ResultSummary).HasColumnType("text");
+			entity.Property(e => e.Note).HasColumnType("text");
+
 			entity.Property(e => e.Status).HasMaxLength(15);
 
 			entity.HasOne(e => e.Vaccineevent)

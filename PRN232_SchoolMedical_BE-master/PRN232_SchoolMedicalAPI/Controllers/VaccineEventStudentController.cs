@@ -156,7 +156,7 @@ public class VaccineEventStudentController : Controller
 			eventId, studentId, nurseId, request.ResultSummary);
 
 		ApiResponseWrapper<string> response = ApiResponseWrapper<string>
-			.Success(string.Empty, "Vaccination recorded successfully for student with id: " + studentId);
+			.Success(string.Empty, "Vaccine Event completion record successfully for student with id: " + studentId);
 
 		return Ok(response);
 	}

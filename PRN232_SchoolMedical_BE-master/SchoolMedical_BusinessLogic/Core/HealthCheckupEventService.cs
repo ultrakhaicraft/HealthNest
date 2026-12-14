@@ -14,32 +14,42 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace HealthNest_BusinessLogic.Core
 {
 	public class HealthCheckupEventService : IHealthCheckupEventService
 	{
 		private readonly IUnitOfWork _unitOfWork;
-		private readonly IDistributedCache _cache;
 		private readonly IHubContext<MyHub> _hubContext;
-		private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(10);
+		private readonly IGenericRepository<Healthcheckupevent> _healthCheckupRepository;
 
-		public HealthCheckupEventService(IUnitOfWork unitOfWork, IDistributedCache cache, IHubContext<MyHub> hubContext)
+		public HealthCheckupEventService(IUnitOfWork unitOfWork, IHubContext<MyHub> hubContext)
 		{
 			_unitOfWork = unitOfWork;
-			_cache = cache;
 			_hubContext = hubContext;
+			_healthCheckupRepository = _unitOfWork.GetRepository<Healthcheckupevent>(); 
 		}
 
 		public async Task<PagingModel<ViewHealthCheckupEventDTO>> GetAllHealthCheckupEvent(HealthCheckupEventQuery request)
 		{
 			
+			IQueryable<Healthcheckupevent> query =  _healthCheckupRepository.GetQueryable();
 
 
-			var repository = _unitOfWork.GetRepository<Healthcheckupevent>();
-			IQueryable<Healthcheckupevent> incidents = await repository.GetQueryableAsync();
+			if (!string.IsNullOrEmpty(request.Status))
+			{
+				query = query.Where(s => s.Status == request.Status);
+			}
 
-			List<ViewHealthCheckupEventDTO> viewHealthCheckupEvents = incidents.Select(i => new ViewHealthCheckupEventDTO
+			query = request.SortByLatestDateOccurred ? query.OrderByDescending(s => s.DateOccurred) : query.OrderBy(s => s.DateOccurred);
+
+			int totalItems = await query.CountAsync();
+
+			query = query.Skip((request.PageIndex - 1) * request.PageSize)
+					.Take(request.PageSize);
+
+			List<ViewHealthCheckupEventDTO> viewHealthCheckupEvents = await query.Select(i => new ViewHealthCheckupEventDTO
 			{
 				Id = i.Id,
 				Title=i.Title,
@@ -47,34 +57,20 @@ namespace HealthNest_BusinessLogic.Core
 				DateSignupStart = i.DateSignupStart,
 				DateSignupEnd = i.DateSignupEnd,
 				Status = i.Status
-			}).ToList();
+			}).ToListAsync();
 
-			
 
-			var pagedResult =  PagingExtension.ToPagingModel(
-				FilterByUpcomingAndSortByLatestOccurredDate(viewHealthCheckupEvents, request), request.PageIndex, request.PageSize);
+
+			var pagedResult = PagingExtension.ToPagingModel(viewHealthCheckupEvents, totalCount: totalItems, pageIndex: request.PageIndex, request.PageSize);
+
 
 			return pagedResult;
 		}
 
-		private List<ViewHealthCheckupEventDTO> FilterByUpcomingAndSortByLatestOccurredDate(List<ViewHealthCheckupEventDTO> data, HealthCheckupEventQuery request)
-		{
-			if (request.SortByLatestDateOccurred)
-			{
-				data = data.OrderByDescending(e => e.DateOccurred).ToList();
-			}
-
-			if (request.Status == EventStatus.Upcoming.ToString())
-			{
-				data = data.Where(e => e.Status == EventStatus.Upcoming.ToString()).ToList();
-			}
-
-			return data;
-		}
+		
 		public async Task<HealthCheckupEventDetailDTO> GetHealthCheckupEventById (string healthCheckupEventId)
 		{
-			var repository = _unitOfWork.GetRepository<Healthcheckupevent>();
-			var healthcheckupevent = await repository
+			var healthcheckupevent = await _healthCheckupRepository
 				.GetQueryable()
 				.Include(i => i.CreatedByNavigation)
 				.FirstOrDefaultAsync(i => i.Id == healthCheckupEventId);
@@ -92,15 +88,15 @@ namespace HealthNest_BusinessLogic.Core
 				DateSignupStart=healthcheckupevent.DateSignupStart,
 				CreatedBy=healthcheckupevent.CreatedBy,
 				DateOccurred = healthcheckupevent.DateOccurred,
-				Status = healthcheckupevent.Status
+				Status = healthcheckupevent.Status,
+				Content = healthcheckupevent.Content,
+				ShortDescription = healthcheckupevent.ShortDescription,
 			};
 		}
 
 		public async Task<string> CreateHealthCheckupAsync(
 			HealthCheckupEventCreateDTO dto)
 		{
-
-			await Task.Delay(100);
 
 			var createdBy = await _unitOfWork.GetRepository<Account>().GetByIdAsync(dto.CreatedBy);
 			if (createdBy == null)
@@ -117,12 +113,12 @@ namespace HealthNest_BusinessLogic.Core
 				DateOccurred = dto.DateOccurred,
 				DateSignupStart = dto.DateSignupStart,
 				DateSignupEnd = dto.DateSignupEnd,
-				Status = EventStatus.Upcoming.ToString(),
+				Status = EventStatus.Pending.ToString(),
 				CreatedBy = createdBy.Id, // Assuming CreatedBy is a property in the create model
 
 			};
 
-			await _unitOfWork.GetRepository<Healthcheckupevent>().InsertAsync(healthCheckupEvent);
+			await _healthCheckupRepository.InsertAsync(healthCheckupEvent);
 			await _unitOfWork.SaveAsync();
 			return healthCheckupEvent.Id;
 
@@ -131,13 +127,29 @@ namespace HealthNest_BusinessLogic.Core
 		public async Task DeleteHealthCheckupEvent(string healthCheckupEventId)
 		{
 
-			await Task.Delay(100);
-			var healthcheckupEvent = _unitOfWork.GetRepository<Healthcheckupevent>().GetById(healthCheckupEventId);
-			if (healthcheckupEvent == null)
+			var vaccineEvent = _healthCheckupRepository.GetById(healthCheckupEventId);
+			if (vaccineEvent == null)
 			{
-				throw new NotFoundException("Health Checkup Event",healthCheckupEventId);
+				throw new NotFoundException("Health Checkup event", healthCheckupEventId);
 			}
-			_unitOfWork.GetRepository<Healthcheckupevent>().Delete(healthcheckupEvent);
+
+			bool canCancel = false;
+			if (Enum.TryParse<EventStatus>(vaccineEvent.Status, out EventStatus result))
+			{
+				//Can only cancel if the status is Completed, Cancelled or Pending
+				canCancel = result == EventStatus.Pending || result == EventStatus.Completed || result == EventStatus.Cancelled;
+			}
+			else
+			{
+				throw new BadRequestException("Unable to get event status info from vaccine event data in database");
+			}
+
+			if (!canCancel)
+			{
+				throw new BadRequestException("Unable to delete request that have the following status: 'Ongoing','Completed','Cancelled'");
+			}
+
+			await _healthCheckupRepository.DeleteAsync(vaccineEvent);
 			await _unitOfWork.SaveAsync(); // Ensure the save operation completes
 			return;
 
@@ -147,13 +159,6 @@ namespace HealthNest_BusinessLogic.Core
 			HealthCheckupEventUpdateDTO dto,string healthCheckupId)
 		{
 
-			await Task.Delay(100);
-
-			var createdBy = await _unitOfWork.GetRepository<Account>().GetByIdAsync(dto.CreatedBy);
-			if (createdBy == null)
-			{
-				throw new NotFoundException("Unable to find account for updating health checkup with their Id: " + createdBy.Id);
-			}
 
 			var healthcheckupEvent = _unitOfWork.GetRepository<Healthcheckupevent>().GetById(healthCheckupId);
 			if (healthcheckupEvent == null)
@@ -161,31 +166,64 @@ namespace HealthNest_BusinessLogic.Core
 				throw new NotFoundException("Health Checkup Event", healthCheckupId);
 			}
 
-		
+			// Validate if the status value is suitable for update
+			var newStatus = ValidateEventStatus.ParseStatus(dto.Status);
+			ValidateEventStatus.ValidateEventStatusTransition(healthcheckupEvent.Status, healthcheckupEvent.Id,
+			newStatus, healthcheckupEvent.DateSignupStart, healthcheckupEvent.DateSignupEnd, DateTime.Today);
+
+
 			healthcheckupEvent.Title = dto.Title;
 			healthcheckupEvent.ShortDescription = dto.ShortDescription;
 			healthcheckupEvent.Content = dto.Content;
 			healthcheckupEvent.DateSignupStart = dto.DateSignupStart;
 			healthcheckupEvent.DateSignupEnd= dto.DateSignupEnd;
 			healthcheckupEvent.Status = dto.Status;
-			healthcheckupEvent.CreatedBy = dto.CreatedBy;
 
-			await _unitOfWork.GetRepository<Healthcheckupevent>().UpdateAsync(healthcheckupEvent);
+			await _healthCheckupRepository.UpdateAsync(healthcheckupEvent);
 			await _unitOfWork.SaveAsync();
 			return healthcheckupEvent.Id;
 
 		}
 
+		public async Task CancelHealthCheckupEvent(string vaccineEventId)
+		{
+			var vaccineEvent = _healthCheckupRepository.GetById(vaccineEventId);
+			if (vaccineEvent == null)
+			{
+				throw new NotFoundException("Health Checkup event", vaccineEventId);
+			}
+
+			bool canCancel = false;
+			if (Enum.TryParse<EventStatus>(vaccineEvent.Status, out EventStatus result))
+			{
+				canCancel = ValidateEventStatus.CanCancelEvent(result);
+			}
+			else
+			{
+				throw new BadRequestException("Unable to get event status info from vaccine event data in database");
+			}
+
+			if (!canCancel)
+			{
+				throw new BadRequestException("Unable to cancel request that have the following status: 'Ongoing','Completed','Cancelled'");
+			}
+
+			vaccineEvent.Status = EventStatus.Cancelled.ToString();
+			await _healthCheckupRepository.UpdateAsync(vaccineEvent);
+			await _unitOfWork.SaveAsync(); // Ensure the save operation completes
+			return;
+		}
+
 		public async Task<int> CountUpcomingHealthCheckup()
 		{
 
-			var repository = _unitOfWork.GetRepository<Healthcheckupevent>();
-
-			return await repository.GetQueryable()
+			return await _healthCheckupRepository.GetQueryable()
 				.Where(x => x.Status == EventStatus.Upcoming.ToString())
 				.CountAsync();
 
 
 		}
+
+		
 	}
 }

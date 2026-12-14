@@ -18,6 +18,8 @@ public partial class Nurse
 	public virtual ICollection<Medicalsupply> Medicalsupplies { get; set; } = new List<Medicalsupply>(); 
 	public virtual ICollection<Medicine> Medicines { get; set; } = new List<Medicine>();
 	public virtual ICollection<VaccineeventStudent> VaccineEventStudentChecked { get; set; } = new List<VaccineeventStudent>();
+	public virtual ICollection<HealthcheckupeventStudent> HealthcheckupeventStudentsChecked { get; set; } = new List<HealthcheckupeventStudent>();
+
 
 
 }
