@@ -18,9 +18,12 @@ export interface UpdateStudentModel extends AccountUpdateRequest {
   parentId: string;
   class: string;
   currentHealthStatus: string;
+  role: UserRole.Student;
+
 }
 
 export interface StudentViewModel extends AccountViewModel {
   class: string;
   currentHealthStatus: string;
+
 }

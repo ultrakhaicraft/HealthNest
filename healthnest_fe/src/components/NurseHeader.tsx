@@ -3,14 +3,14 @@ import styles from "../CSS/Nurse/NurseTopHeader.module.css"
 import { useNavigate } from "react-router-dom";
 import avatarImage from "../../public/DefaultUserPfp.jpg"; // Import the avatar image
 
-interface NurseHeaderProps {
+interface StaffHeaderProps {
   username: string;
   role: string;
   onSelect: (label: string) => void;
 
 }
 
-export const NurseHeader = ({ username, role, onSelect }: NurseHeaderProps) => {
+export const StaffHeader = ({ username, role, onSelect }: StaffHeaderProps) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -60,25 +60,25 @@ export const NurseHeader = ({ username, role, onSelect }: NurseHeaderProps) => {
 
         <div className={styles.nurseHeaderDivider} />
 
-        <NurseProfileDropdown handleLogout={handleLogout} onSelect={onSelect} username={username} role={role} />
+        <StaffProfileDropdown handleLogout={handleLogout} onSelect={onSelect} username={username} role={role} />
       </div>
     </header>
   );
 }
 
-interface NurseProfileDropdownProps {
+interface StaffProfileDropdownProps {
   handleLogout: () => void;
   onSelect: (item: string) => void;
   username: string;
   role: string;
 }
 
-const NurseProfileDropdown = ({
+const StaffProfileDropdown = ({
   handleLogout,
   onSelect,
   username,
   role,
-}: NurseProfileDropdownProps) => {
+}: StaffProfileDropdownProps) => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 

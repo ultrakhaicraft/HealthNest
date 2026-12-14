@@ -61,8 +61,6 @@ public class AccountUpdateRequest
 	[Required]
 	public string PhoneNumber { get; set; } = null!;
 	[Required]
-	public string Role { get; set; } = null!;
-	[Required]
 	public string Address { get; set; } = null!;
 	[Required]
 	public string Gender { get; set; } = null!;

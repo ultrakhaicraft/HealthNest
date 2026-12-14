@@ -1,7 +1,7 @@
 import NurseSideNav from '../../../components/StaffSideNav';
 
 import { useUserName } from '../../../feature/Hooks/Account/AccountHooks';
-import { NurseHeader } from '../../../components/NurseHeader';
+import { NurseHeader, StaffHeader } from '../../../components/NurseHeader';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { getActiveItemFromPath, userouteForLabel } from '../../../feature/Hooks/Other/RouterHooks';
 import { UserRole } from '../../../feature/Constant';
@@ -32,7 +32,7 @@ export default function NurseHomePage() {
         <div style={{ display: 'flex', minHeight: '100vh' }}>
             <StaffSideNav activeItem={activeItem} onSelect={handleSelect} />
             <div className='main-page-container' style={{ flex: 1, padding: '2rem', backgroundColor: '#e8effa' }}>
-                <NurseHeader username={username} role="Nurse" onSelect={handleSelect}/>
+                <StaffHeader username={username} role="Nurse" onSelect={handleSelect}/>
                 <Outlet /> {/* renders whichever nested route matched */}
             </div>
 

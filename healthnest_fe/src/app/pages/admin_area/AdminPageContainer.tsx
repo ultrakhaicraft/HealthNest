@@ -3,10 +3,12 @@ import StaffSideNav from "../../../components/StaffSideNav";
 import { UserRole } from "../../../feature/Constant";
 import { getActiveItemFromPath, userouteForLabel } from "../../../feature/Hooks/Other/RouterHooks";
 import styles from '../../../CSS/MainPage.module.css';
+import { StaffHeader } from "../../../components/NurseHeader";
+import { useUserName } from "../../../feature/Hooks/Account/AccountHooks";
 
 
 export default function AdminPageContainer() {
-
+    const username = useUserName();
     const userRole = UserRole.Admin;
     const navigate = useNavigate();
     const location = useLocation();
@@ -20,9 +22,10 @@ export default function AdminPageContainer() {
 
 
     return (
-        <div style={{ display: 'flex', minHeight: '100vh'}}>
+        <div style={{ display: 'flex', minHeight: '100vh' }}>
             <StaffSideNav activeItem={activeItem} onSelect={handleSelect} IsAdmin={userRole === UserRole.Admin} />
-            <div className={styles.mainPageContainer} style={{padding: '2rem', backgroundColor: '#e8effa' }}>
+            <div className={styles.mainPageContainer} style={{ padding: '2rem', backgroundColor: '#e8effa' }}>
+                <StaffHeader username={username} role="Nurse" onSelect={handleSelect} />
                 <Outlet /> {/* renders whichever nested route matched */}
             </div>
 

@@ -1,12 +1,13 @@
 //The goal is to call CRUD operations on the user API
-import { AccountQuery, AccountViewModel, AccountDetailModel, AccountCreateRequest, AccountUpdateRequest } from '../../models/AccountModel';
-import { AdminDetailModel } from '../../models/AccountSubclassModels/AdminModel';
-import { NurseDetailModel } from '../../models/AccountSubclassModels/NurseModel';
-import { ParentDetailModel } from '../../models/AccountSubclassModels/ParentModel';
-import { StudentDetailModel, StudentViewModel } from '../../models/AccountSubclassModels/StudentModel';
+import { AccountQuery, AccountViewModel, AccountDetailModel, AccountCreateRequest } from '../../models/AccountModel';
+import { AdminDetailModel, UpdateAdminModel } from '../../models/AccountSubclassModels/AdminModel';
+import { NurseDetailModel, UpdateNurseModel } from '../../models/AccountSubclassModels/NurseModel';
+import { ParentDetailModel, UpdateParentModel } from '../../models/AccountSubclassModels/ParentModel';
+import { StudentDetailModel, StudentViewModel, UpdateStudentModel } from '../../models/AccountSubclassModels/StudentModel';
 import { PaginatedResponse, ApiResponseWrapper } from '../../models/ApiClientModel';
 import { StudentLookupQuery } from '../../models/StudentLinkRequestModel';
 import apiClient from '../ApiClient';
+import { UserRole } from '../Constant';
 
 
 export type AccountDetailBaseModel =
@@ -14,6 +15,19 @@ export type AccountDetailBaseModel =
   | StudentDetailModel
   | NurseDetailModel
   | AdminDetailModel;
+
+export type AccountUpdateRequest =
+  | UpdateParentModel
+  | UpdateStudentModel
+  | UpdateNurseModel
+  | UpdateAdminModel;
+
+const UPDATE_PATH: Record<UserRole, string> = {
+  [UserRole.Parent]: 'parent',
+  [UserRole.Student]: 'student',
+  [UserRole.Nurse]: 'nurse',       // the enum value is 'SchoolNurse', the route segment is 'nurse'
+  [UserRole.Admin]: 'admin',
+};
 
 // --- API Service Object ---
 export const accountService = {
@@ -41,7 +55,7 @@ export const accountService = {
    */
   getDetailById: async (userId: string): Promise<AccountDetailBaseModel> => {
     const response = await apiClient.get<ApiResponseWrapper<AccountDetailBaseModel>>(`/account/${userId}`);
-    console.log("userId: ",userId);
+    console.log("userId: ", userId);
     console.log("Detail logged: ", response.data.data);
     return response.data.data;
   },
@@ -84,11 +98,11 @@ export const accountService = {
    * @returns {Promise<string>} A promise that resolves to the updated account data.
    */
   update: async (id: string, updateData: AccountUpdateRequest): Promise<string> => {
-    const response = await apiClient.put<ApiResponseWrapper<string>>(`/account/${id}`, updateData, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    const { role, ...body } = updateData;       // the server reads the role from the database, so don't send it
+    const response = await apiClient.put<ApiResponseWrapper<string>>(
+      `/account/${UPDATE_PATH[role as UserRole]}/${id}`,
+      body
+    );
     return response.data.data;
   },
 
@@ -105,6 +119,6 @@ export const accountService = {
     return response.data.data;
   },
 
- 
+
 };
 

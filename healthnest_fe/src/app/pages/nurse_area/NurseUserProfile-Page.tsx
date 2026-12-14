@@ -11,7 +11,6 @@ import NursePersonalInfo from "../../../components/User_Profile/NursePersonalInf
 
 
 // --- User Profile Page Component ---
-//TODO: Redirect to new page, not to an Outlet of Nurse Container Page
 export default function NurseUserProfile() {
     const { AccountDetailModel: nurseDetail, error: accountError, refetch: refetchAccount } =
         useAccountDetailModel(UserRole.Nurse);
@@ -24,7 +23,7 @@ export default function NurseUserProfile() {
             fullName: nurseInfo.fullName!,
             email: nurseInfo.email!,
             phoneNumber: nurseInfo.phoneNumber!,
-            role: nurseInfo.role ?? '',
+            role: "SchoolNurse",
             address: nurseInfo.address!,
             gender: nurseInfo.gender!,
             avatarUrl: nurseInfo.avatarUrl!,
