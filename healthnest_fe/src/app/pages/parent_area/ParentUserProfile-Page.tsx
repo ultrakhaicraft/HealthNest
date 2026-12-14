@@ -25,7 +25,7 @@ export default function ParentUserProfile() {
             fullName: parentInfo.fullName!,
             email: parentInfo.email!,
             phoneNumber: parentInfo.phoneNumber!,
-            role: parentInfo.role,
+            role: "Parent",
             address: parentInfo.address!,
             gender: parentInfo.gender!,
             avatarUrl: parentInfo.avatarUrl!,

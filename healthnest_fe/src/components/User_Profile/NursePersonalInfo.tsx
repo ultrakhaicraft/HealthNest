@@ -3,19 +3,9 @@ import { useState } from 'react';
 import { IconBusinessCardPerson, IconEdit } from '../../components/IconList';
 import styles from '../../CSS/Components/UserProfile.module.css';
 import { NurseDetailModel } from '../../models/AccountSubclassModels/NurseModel';
+import { USER_PROFILE_FIELDS } from '../../feature/Constant';
 
-type EditableField = 'fullName' | 'email' | 'phoneNumber' | 'address' | 'gender' | 'dateOfBirth' | 'description' 
 
-const FIELDS: { name: EditableField; label: string; type: 'text' | 'email' | 'tel' |'date'; fullWidth?: boolean }[] = [
-    { name: 'fullName', label: 'Full Name', type: 'text' },
-    { name: 'email', label: 'Email Address', type: 'email' },
-    { name: 'phoneNumber', label: 'Phone Number', type: 'tel' },
-    { name: 'gender', label: 'Gender', type:'text'},
-    { name: 'address', label: 'Address', type: 'text', fullWidth: true },
-    { name: 'dateOfBirth', label: 'dateOfBirth', type: 'date' },
-    { name: 'description', label: 'Nurse Description', type: 'text', fullWidth: true  },
-    
-];
 
 
 interface NursePersonalInfoProps {
@@ -81,7 +71,7 @@ const NursePersonalInfo = ({ account, onUpdate }: NursePersonalInfoProps) => {
                 <form onSubmit={handleSaveChanges}>
                     {saveError && <p className={styles.errorText}>{saveError}</p>}
                     <div className={styles.infoGrid}>
-                        {FIELDS.map(({ name, label, type, fullWidth }) => (
+                        {USER_PROFILE_FIELDS.map(({ name, label, type, fullWidth }) => (
                             <div key={name} className={itemClass(fullWidth)}>
                                 <label className={styles.inputLabel} htmlFor={name}>{label}</label>
                                 <input
@@ -107,7 +97,7 @@ const NursePersonalInfo = ({ account, onUpdate }: NursePersonalInfoProps) => {
                 </form>
             ) : (
                 <div className={styles.infoGrid}>
-                    {FIELDS.map(({ name, label, fullWidth,type }) => (
+                    {USER_PROFILE_FIELDS.map(({ name, label, fullWidth,type }) => (
                         <div key={name} className={itemClass(fullWidth)}>
                             <label>{label}</label>
                             <p>{type === 'date' ? formatDateForDisplay(account[name]) : (account[name] || 'N/A')}</p>
