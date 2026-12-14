@@ -74,7 +74,7 @@ export interface AccountUpdateRequest {
   role: string;
   address: string;
   gender: string;
-  avatarUrl: string;
+  avatarUrl?: string | null;
   dateOfBirth: string; // or Date
 }
 

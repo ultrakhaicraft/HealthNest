@@ -3,9 +3,10 @@ import { DashboardTables } from "../../../components/Nurse_Dashboard/DashboardTa
 import { IncidentReportBarChart } from "../../../components/Nurse_Dashboard/IncidentReportBarChart";
 import { DashboardStatistic, IncidentRecordCountPerYear, DashboardService } from "../../../feature/API/DashboardService";
 import { ViewHealthCheckupEventDTO, HealthCheckupEventService } from "../../../feature/API/HealthCheckupEventService";
-import { ViewVaccineEventDTO, VaccineCheckupEventService } from "../../../feature/API/VaccineCheckupEventService";
+import { VaccineCheckupEventService } from "../../../feature/API/VaccineCheckupEventService";
 import { useUserName } from "../../../feature/Hooks/Account/AccountHooks";
 import style from "../../../CSS/Nurse/Dashboard/DashboardSection.module.css"
+import { ViewVaccineEventDTO } from "../../../models/VaccineEventModel";
 
 const AdminDashboardPage = () => {
 

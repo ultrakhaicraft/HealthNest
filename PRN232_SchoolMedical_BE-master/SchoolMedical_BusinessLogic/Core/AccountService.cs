@@ -22,12 +22,14 @@ public class AccountService : IAccountService
 {
 	private readonly IUnitOfWork _unitOfWork;
 	private readonly Dictionary<string, IAccountModelFactory> _factoriesByRole;
+	private readonly Dictionary<string, IAccountUpdateHandler> _updateHandler;
 
-	public AccountService(IUnitOfWork unitOfWork, IEnumerable<IAccountModelFactory> factories)
+
+	public AccountService(IUnitOfWork unitOfWork, IEnumerable<IAccountModelFactory> factoriesByRole, IEnumerable<IAccountUpdateHandler> updateHandler)
 	{
 		_unitOfWork = unitOfWork;
-		_factoriesByRole = factories.ToDictionary(f => f.Role, StringComparer.OrdinalIgnoreCase);
-
+		_factoriesByRole = factoriesByRole.ToDictionary(f => f.Role, StringComparer.OrdinalIgnoreCase);
+		_updateHandler = updateHandler.ToDictionary(h => h.Role, StringComparer.OrdinalIgnoreCase);
 	}
 
 	public Task ChangeAccountStatus(string userId, AccountStatus status)
@@ -196,28 +198,48 @@ public class AccountService : IAccountService
 
 	public async Task UpdateAccount(string userId, AccountUpdateRequest request)
 	{
-		
-			var account = await _unitOfWork.GetRepository<Account>().FindAsync(user => user.Id == userId && user.Status != AccountStatus.Inactive.ToString());
-			if (account == null)
-			{
-				throw new NotFoundException("Account not found or already inactive with Id: " + userId);
-			}
 
-			//Only update AvatarUrl if the image file is different or AvatarUrl is null
-			if (account.AvatarUrl==null && account.AvatarUrl!.Equals(request.AvatarUrl))
-			{
-				account.AvatarUrl = request.AvatarUrl;
-			}
+		var accounts = _unitOfWork.GetRepository<Account>();
+		var inactive = AccountStatus.Inactive.ToString();
 
-			account.FullName = request.FullName;
-			account.Email = request.Email;
-			account.PhoneNumber = request.PhoneNumber;
-			account.Address = request.Address;
-			account.Role = request.Role;
-			_unitOfWork.GetRepository<Account>().Update(account);
-			_unitOfWork.Save();
-			
-		
+		var account = await accounts.FindAsync(a => a.Id == userId && a.Status != inactive);
+		if (account == null)
+			throw new NotFoundException("Account not found or already inactive with Id: " + userId);
+
+		// The role comes from the database, never from the request
+		if (!_updateHandler.TryGetValue(account.Role, out var handler))
+			throw new BadRequestException($"No update handler is registered for role '{account.Role}'.");
+		if (!handler.RequestType.IsInstanceOfType(request))
+			throw new BadRequestException($"This is a {account.Role} account. Use the {account.Role} update endpoint.");
+
+		if (request.DateOfBirth.Date > DateTime.Today)
+			throw new BadRequestException("Date of birth cannot be in the future.");
+
+		var email = request.Email.Trim();
+		if (!string.Equals(account.Email, email, StringComparison.OrdinalIgnoreCase))
+		{
+			var taken = await accounts.FindAsync(a => a.Email == email && a.Id != account.Id);
+			if (taken != null)
+				throw new BadRequestException("This email is already in use.");
+		}
+
+		// 1. Common fields. Role is deliberately not updatable here.
+		account.FullName = request.FullName.Trim();
+		account.Email = email;
+		account.PhoneNumber = request.PhoneNumber.Trim();
+		account.Address = request.Address.Trim();
+		account.Gender = request.Gender;
+		account.DateOfBirth = request.DateOfBirth.Date;
+		if (!string.IsNullOrWhiteSpace(request.AvatarUrl) && request.AvatarUrl != account.AvatarUrl)
+			account.AvatarUrl = request.AvatarUrl;
+		accounts.Update(account);
+
+		// 2. The role's own table
+		await handler.ApplyAsync(account, request, _unitOfWork);
+
+		await _unitOfWork.SaveAsync();
+
+
 	}
 
 	/// <summary>
