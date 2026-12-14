@@ -10,7 +10,7 @@ export default function HomepageNavBar() {
           <div className={styles.headerLogo}>HealthNest</div>
           <nav className={styles.guestHomeNav}>
             <a href="/">Home</a>
-            <a href="/blogs">Blog</a>           
+            <a href="/about-us">About Us</a>           
           </nav>
           <Link to="/login" className={styles.loginButton}>Login</Link>
         </div>

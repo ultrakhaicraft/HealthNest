@@ -5,6 +5,7 @@ using HealthNest_DAO.DTOModels;
 using HealthNest_DAO.Entities;
 using HealthNest_DAO.Enums;
 using HealthNest_DAO.Interfaces;
+using HealthNest_DAO.Utilities;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
@@ -83,6 +84,10 @@ public class VaccineEventService : IVaccineEventService
 		{
 			throw new NotFoundException("Unable to find account for creating vaccine event with their Id: " + createdBy);
 		}
+
+
+		EventDateValidator.Validate(null, null, EventStatus.Pending, null,
+			null, null, dto.DateSignupStart, dto.DateSignupEnd, dto.DateOccurred, DateTime.Now);
 
 		var vaccineEvent = new Vaccineevent
 		{
@@ -172,8 +177,14 @@ public class VaccineEventService : IVaccineEventService
 		
 		// Validate if the status value is suitable for update
 		var newStatus = ValidateEventStatus.ParseStatus(dto.Status);
+		var now = DateTime.Today;
+
+
 		ValidateEventStatus.ValidateEventStatusTransition(vaccineEvent.Status,vaccineEvent.Id,
-			newStatus, vaccineEvent.DateSignupStart, vaccineEvent.DateSignupEnd, DateTime.Today);
+			newStatus, vaccineEvent.DateSignupStart, vaccineEvent.DateSignupEnd, now, vaccineEvent.DateOccurred);
+
+		var changes = EventDateValidator.Validate( vaccineEvent.Status, vaccineEventId, newStatus, vaccineEvent.DateSignupStart,
+			vaccineEvent.DateSignupEnd,vaccineEvent.DateOccurred, dto.DateSignupStart, dto.DateSignupEnd, dto.DateOccurred, now);
 
 
 
@@ -181,8 +192,9 @@ public class VaccineEventService : IVaccineEventService
 		vaccineEvent.Title = dto.Title;
 		vaccineEvent.ShortDescription = dto.ShortDescription;
 		vaccineEvent.Content = dto.Content;
-		vaccineEvent.DateSignupStart = dto.DateSignupStart;
-		vaccineEvent.DateSignupEnd = dto.DateSignupEnd;
+		if (changes.Start) vaccineEvent.DateSignupStart = dto.DateSignupStart;   // only changed dates are written,
+		if (changes.End) vaccineEvent.DateSignupEnd = dto.DateSignupEnd;       // so stored precision isn't rewritten
+		if (changes.Event) vaccineEvent.DateOccurred = dto.DateOccurred;
 		vaccineEvent.Status = dto.Status;
 
 		await _vaccineRepository.UpdateAsync(vaccineEvent);

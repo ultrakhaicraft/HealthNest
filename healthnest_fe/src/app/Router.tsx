@@ -16,6 +16,7 @@ const Login = React.lazy(() => import('../app/pages/guest_area/Login-page'));
 const Register = React.lazy(() => import('../app/pages/guest_area/Register-page'));
 const DisplayBlogsPage = React.lazy(() => import('../app/pages/guest_area/DisplayBlogList-page'));
 const BogDetailPage = React.lazy(() => import('../app/pages/guest_area/BlogDetail-page'));
+const AboutUsPage = React.lazy(() => import('../app/pages/guest_area/AboutUs-page'));
 
 //Student
 const StudentHomepage = React.lazy(() => import('../app/pages/student_area/StudentHome-page'));
@@ -28,6 +29,8 @@ const ParentMedicineRequestCRUDPage = React.lazy(() => import('./pages/parent_ar
 const ParentUserProfile = React.lazy(() => import('./pages/parent_area/ParentUserProfile-Page'));
 const ManageStudentPage = React.lazy(() => import('./pages/parent_area/StudentManagementPage'));
 const VaccineEventSignUpPage = React.lazy(() => import('./pages/parent_area/VaccineEventSignUpPage'));
+const HealthCheckupEventSignUpPage = React.lazy(() => import('./pages/parent_area/HealthCheckupEventSignUpPage'));
+
 
 //Nurse
 const NurseHomepage = React.lazy(() => import('../app/pages/nurse_area/NurseHome-page'));
@@ -40,7 +43,10 @@ const VaccineRecordCRUDPage = React.lazy(() => import('../app/pages/nurse_area/V
 const TreatmentRecordCRUDPage = React.lazy(() => import('../app/pages/nurse_area/TreatmentRecordCRUD-page'));
 const StudentLinkRequestCRUDPage = React.lazy(() => import('../app/pages/nurse_area/StudentLinkRequestCRUD-page'));
 const VaccineEventsViewPage = React.lazy(() => import('../app/pages/nurse_area/VaccineEventManagement-page'));
+const HealthCheckupEventsViewPage = React.lazy(() => import('../app/pages/nurse_area/HealthCheckupManagement-page'));
 const VaccineEventStudentManagementPage = React.lazy(() => import('../app/pages/nurse_area/VaccineEventStudentCRUD-page'));
+const HealthCheckupEventStudentManagementPage = React.lazy(() => import('../app/pages/nurse_area/HealthCheckupStudentCRUD-page'));
+
 
 
 
@@ -48,6 +54,7 @@ const VaccineEventStudentManagementPage = React.lazy(() => import('../app/pages/
 const AdminHomepage = React.lazy(() => import('../app/pages/admin_area/AdminPageContainer'));
 const AdminDashboardPage = React.lazy(() => import('../app/pages/admin_area/AdminDashboardPage'));
 const VaccineEventCRUDPage = React.lazy(() => import('../app/pages/admin_area/VaccineEventCRUD-page'));
+const HealthCheckupEventCRUDPage = React.lazy(() => import('../app/pages/admin_area/HealthCheckupEventCRUD-page'));
 
 
 //Others
@@ -75,8 +82,7 @@ export const AppRouter = () => {
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/blogs" element={<DisplayBlogsPage />} />
-        <Route path="/blog/:id" element={<BogDetailPage />} />
+        <Route path="/about-us" element={<AboutUsPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
 
@@ -98,7 +104,7 @@ export const AppRouter = () => {
           <Route path="treatment-record" element={<TreatmentRecordCRUDPage />} />
           <Route path="student-link-request" element={<StudentLinkRequestCRUDPage />} />
           <Route path="vaccine-event" element={<VaccineEventsViewPage />} />
-
+          <Route path="health-checkup-event" element={<HealthCheckupEventsViewPage />} />
 
         </Route>
 
@@ -111,6 +117,7 @@ export const AppRouter = () => {
           <Route path="student" element={<ManageStudentPage />} />
           <Route path="student-health-record" element={<StudentHealthRecordViewPage />} />
           <Route path="vaccine-event-sign-up" element={<VaccineEventSignUpPage />} />
+          <Route path="health-checkup-event-sign-up" element={<HealthCheckupEventSignUpPage />} />
         </Route>
 
 
@@ -135,6 +142,15 @@ export const AppRouter = () => {
           element={
             <ProtectedRoute allowedRoles={[UserRole.Nurse]}>
               <VaccineEventStudentManagementPage />
+            </ProtectedRoute>
+          }>
+        </Route>
+
+
+        <Route path="nurse/health-checkup-event/:eventId/signups"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.Nurse]}>
+              <HealthCheckupEventStudentManagementPage />
             </ProtectedRoute>
           }>
         </Route>

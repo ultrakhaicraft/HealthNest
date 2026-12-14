@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -34,18 +35,22 @@ namespace HealthNest_DAO.DTOModels
 
 	public class HealthCheckupEventCreateDTO
 	{
-		public string CreatedBy { get; set; } = null!;
+		[Required]
 		public string Title { get; set; } = null!;
+		[Required]
+
 		public string? ShortDescription { get; set; }
+		[Required]
+
 		public string? Content { get; set; }
 		public DateTime DateOccurred { get; set; }
 		public DateTime? DateSignupStart { get; set; }
 		public DateTime? DateSignupEnd { get; set; }
-		public string? Status { get; set; }
 	}
 
 	public class HealthCheckupEventUpdateDTO : HealthCheckupEventCreateDTO
 	{
+		public string? Status { get; set; }
 
 	}
 

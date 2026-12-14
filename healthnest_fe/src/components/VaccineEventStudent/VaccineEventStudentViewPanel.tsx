@@ -37,6 +37,8 @@ interface VaccineEventStudentManagementPanelProps {
 }
 
 
+//So far, only parent page can access to this component
+
 export const VaccineEventStudentViewPanel = ({
     vaccineEventStudentData = [], loading, pagination, filterState,
     onView, onSignUp, onRefresh, onEdit, onCancel, onSignUpAgain }:

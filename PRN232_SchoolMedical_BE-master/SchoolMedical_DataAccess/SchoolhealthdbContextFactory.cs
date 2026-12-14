@@ -7,19 +7,20 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace HealthNest_DAO
+namespace HealthNest_DAO;
+
+public class SchoolhealthdbContextFactory : IDesignTimeDbContextFactory<SchoolhealthdbContext>
 {
-	public class SchoolhealthdbContextFactory : IDesignTimeDbContextFactory<SchoolhealthdbContext>
+	private readonly string connectionString = "";
+
+	public SchoolhealthdbContext CreateDbContext(string[] args)
 	{
-		public SchoolhealthdbContext CreateDbContext(string[] args)
-		{
-			var optionsBuilder = new DbContextOptionsBuilder<SchoolhealthdbContext>();
+		var optionsBuilder = new DbContextOptionsBuilder<SchoolhealthdbContext>();
 
-			//TODO: Replace with your actual connection string / MySQL server version
-			optionsBuilder.UseMySQL("Server=localhost;Database=schoolhealthdb;Uid=root;Pwd=roots!22;Allow User Variables=True;");
+		
+		optionsBuilder.UseMySQL(connectionString);
 
-			return new SchoolhealthdbContext(optionsBuilder.Options);
-		}
+		return new SchoolhealthdbContext(optionsBuilder.Options);
 	}
-	
 }
+
